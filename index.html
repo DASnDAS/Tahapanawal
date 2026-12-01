@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk — Hospital Voice Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("hvm_theme")||"light"}catch(e){}</script>
+</head>
+<body class="login-page">
+  <section class="hero">
+    <div class="blob b1"></div><div class="blob b2"></div>
+    <div class="brand"><span class="logo" id="logoMark"></span><strong id="hospitalName"></strong></div>
+    <div class="hero-body">
+      <span class="pill">Pemantauan komplain real-time</span>
+      <h1>Dengar setiap suara pasien. <em>Tanggapi lebih cepat.</em></h1>
+      <p>Ulasan Google, komentar Instagram, dan TikTok dalam satu tempat — dipilah otomatis, dilacak dengan SLA, siap dilaporkan.</p>
+      <div class="mini">
+        <div class="mc float1"><small>Komplain hari ini</small><b>18</b><span class="up">▲ 12% dari kemarin</span></div>
+        <div class="mc float2"><small>Kepatuhan SLA</small><b>94,2%</b><div class="mbar"><i style="width:94%"></i></div></div>
+        <div class="mc float3"><span class="tag bad">Urgensi tinggi</span><p>“Anak saya hampir diberi obat yang salah…”</p><small>Rawat Inap · 4 mnt lalu</small></div>
+      </div>
+    </div>
+    <small class="foot">Unit Pengaduan Masyarakat</small>
+  </section>
+  <main class="login-panel">
+    <form id="loginForm" class="login-form" novalidate>
+      <button type="button" class="icon-btn theme-btn" id="themeBtn" aria-label="Ganti tema"></button>
+      <h2>Selamat datang kembali</h2>
+      <p class="muted">Masuk untuk memantau komplain rumah sakit.</p>
+      <div id="loginError" class="alert" role="alert" hidden></div>
+      <label class="fld">Username<input id="username" autocomplete="username" autocapitalize="none" placeholder="mis. admin" autofocus></label>
+      <div class="ferr" id="usernameErr"></div>
+      <label class="fld">Password<span class="pw"><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" id="togglePw" aria-label="Tampilkan password"></button></span></label>
+      <div class="ferr" id="passwordErr"></div>
+      <button class="btn lg" type="submit"><span>Masuk</span></button>
+      <div id="demo" class="demo" hidden><small>Akun demo (dari js/config.js) — klik untuk mengisi:</small><div id="demoList"></div></div>
+      <p class="muted sm">Lupa password? Hubungi Administrator (Super Admin).</p>
+    </form>
+  </main>
+  <script src="js/config.js"></script><script src="js/ui.js"></script><script src="js/auth.js"></script>
+  <script>
+    if (Auth.current()) location.replace("dashboard.html");
+    $("#hospitalName").textContent = APP_CONFIG.hospitalName; $("#logoMark").innerHTML = ic("shield", 20);
+    const paintTheme = () => $("#themeBtn").innerHTML = ic(theme.get() === "dark" ? "sun" : "moon"); paintTheme();
+    $("#themeBtn").onclick = () => { theme.toggle(); paintTheme(); };
+    $("#togglePw").innerHTML = ic("eye");
+    $("#togglePw").onclick = () => { const s = $("#password").type === "password"; $("#password").type = s ? "text" : "password"; };
+    if (APP_CONFIG.showDemoHint) { $("#demo").hidden = false; $("#demoList").innerHTML = APP_CONFIG.users.map(u => `<button type="button" class="chip" data-u="${esc(u.username)}" data-p="${esc(u.password)}">${esc(u.username)}</button>`).join("");
+      $$("#demoList .chip").forEach(b => b.onclick = () => { $("#username").value = b.dataset.u; $("#password").value = b.dataset.p; $("#password").focus(); }); }
+    $("#loginForm").addEventListener("submit", e => {
+      e.preventDefault(); const u = $("#username").value, p = $("#password").value;
+      $("#usernameErr").textContent = u.trim() ? "" : "Username wajib diisi"; $("#passwordErr").textContent = p ? "" : "Password wajib diisi"; $("#loginError").hidden = true;
+      if (!u.trim() || !p) return;
+      const btn = $("button.btn"); btn.classList.add("loading");
+      setTimeout(() => { if (Auth.login(u, p)) location.replace("dashboard.html"); else { btn.classList.remove("loading"); $("#loginError").textContent = "Username atau password salah"; $("#loginError").hidden = false; $("#loginForm").classList.remove("shake"); void $("#loginForm").offsetWidth; $("#loginForm").classList.add("shake"); } }, 450);
+    });
+  </script>
+</body>
+</html>
